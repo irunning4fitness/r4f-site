@@ -62,18 +62,27 @@
 
 (function () {
   var WA = '17866045264';            // número de WhatsApp del coach
-  var KEY = 'r4f_welcome_seen';
+  var KEY_SUB = 'r4f_welcome_sub';   // se suscribió: no vuelve a aparecer nunca
+  var KEY_TS = 'r4f_welcome_ts';     // lo cerró: vuelve a aparecer a los DIAS días
+  var DIAS = 3;
   var box = document.getElementById('r4f-welcome');
 
-  function close() {
+  function close(suscrito) {
     box.classList.remove('open');
     document.body.style.overflow = '';
-    try { localStorage.setItem(KEY, '1'); } catch (e) {}
+    try {
+      if (suscrito) localStorage.setItem(KEY_SUB, '1');
+      else localStorage.setItem(KEY_TS, String(Date.now()));
+    } catch (e) {}
   }
 
-  // Aparece al entrar, solo la primera vez (agrega ?bienvenida=1 a la URL para probarla siempre)
+  // Aparece al entrar. Si se suscribió: nunca más. Si la cerró: vuelve a los 3 días.
+  // (agrega ?bienvenida=1 a la URL para probarla siempre)
   var seen = false;
-  try { seen = localStorage.getItem(KEY) === '1'; } catch (e) {}
+  try {
+    var ts = parseInt(localStorage.getItem(KEY_TS) || '0', 10);
+    seen = localStorage.getItem(KEY_SUB) === '1' || (ts && (Date.now() - ts) < DIAS * 86400000);
+  } catch (e) {}
   var forzar = /[?&]bienvenida=1/.test(location.search);
   var esInicio = (location.pathname === '/' || location.pathname === '');
   if (forzar || (esInicio && !seen)) {
@@ -83,7 +92,7 @@
     }, forzar ? 0 : 3000);
   }
 
-  document.getElementById('w-no').addEventListener('click', close);
+  document.getElementById('w-no').addEventListener('click', function () { close(false); });
 
   document.getElementById('w-form').addEventListener('submit', function (ev) {
     ev.preventDefault();
@@ -104,7 +113,7 @@
     var msg = 'Hola, quiero mi prueba gratis de 4 semanas.' +
               (d ? ' Me preparo para: ' + d + '.' : '') +
               ' Mi correo: ' + email;
-    close();
+    close(true);
     window.open('https://wa.me/' + WA + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
   });
 })();
