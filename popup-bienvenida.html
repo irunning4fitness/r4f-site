@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>R4F — Ventana de bienvenida (prototipo)</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --marino:#123562; --celeste:#5195E9; --verde:#88C047; --naranja:#ED8B34; --gris:#C8C7C5;
+    --bg:var(--celeste); --txt:#ffffff; --btn:var(--naranja); --btn-txt:#000000; --linea:#ffffff; --legal:rgba(255,255,255,.9); --acento:var(--naranja);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Montserrat', system-ui, sans-serif; background: #f4f6f9; min-height: 100vh; }
+
+  /* Ventana a pantalla completa */
+  #r4f-welcome {
+    position: fixed; inset: 0; z-index: 99999;
+    background: var(--bg); color: var(--txt);
+    display: none; overflow-y: auto;
+    align-items: center; justify-content: center;
+    padding: 2rem 1.25rem;
+  }
+  #r4f-welcome.open { display: flex; }
+  .w-box { width: 100%; max-width: 440px; text-align: center; }
+  .w-logo { font-weight: 800; font-size: 1.1rem; letter-spacing: .08em; margin-bottom: 1.2rem; }
+  .w-eyebrow { font-weight: 700; font-size: 1rem; letter-spacing: .04em; margin-bottom: .8rem; }
+  .w-title { font-weight: 800; font-size: 1.7rem; line-height: 1.2; text-transform: uppercase; margin-bottom: .8rem; }
+  .w-sub { font-weight: 700; font-size: 1.05rem; line-height: 1.35; margin-bottom: 1.4rem; }
+  .w-input {
+    width: 100%; padding: 1rem; font: inherit; font-size: 1rem;
+    border: 1px solid #c9c9c9; background: #fff; color: var(--marino); margin-bottom: 1.4rem;
+  }
+  .w-q { font-weight: 700; font-size: 1rem; margin-bottom: .6rem; }
+  .w-opts { text-align: left; margin: 0 auto 1.4rem; display: inline-block; }
+  .w-opts label { display: flex; align-items: center; gap: .6rem; font-weight: 500; font-size: 1rem; margin: .35rem 0; cursor: pointer; }
+  .w-opts input { width: 20px; height: 20px; accent-color: var(--acento); }
+  .w-btn {
+    display: block; width: 100%; padding: 1.05rem; font: inherit; font-weight: 800; font-size: 1rem;
+    letter-spacing: .03em; text-transform: uppercase; background: var(--btn); color: var(--btn-txt);
+    border: 1px solid var(--btn); cursor: pointer; margin-bottom: .7rem;
+  }
+  .w-btn:hover { filter: brightness(.9); }
+  .w-no {
+    display: block; width: 100%; padding: .95rem; font: inherit; font-weight: 500; font-size: 1rem;
+    background: transparent; color: var(--txt); border: 1px solid var(--linea); cursor: pointer; margin-bottom: .9rem;
+  }
+  .w-no:hover { background: rgba(255,255,255,.14); }
+  .w-legal { font-weight: 500; font-size: .72rem; line-height: 1.4; color: var(--legal); }
+  .w-err { color: #fff; background: #b00020; padding: .4rem;  font-weight: 700; font-size: .85rem; margin: -1rem 0 1rem; display: none; }
+  @media (max-width: 480px) { .w-title { font-size: 1.4rem; } }
+</style>
+</head>
+<body>
+
+<!-- Contenido de ejemplo de la página -->
+<p style="padding:2rem">Página de ejemplo. La ventana de bienvenida aparece al entrar.</p>
+
+<!-- Formulario oculto para que Netlify Forms detecte los campos al publicar -->
+<form name="bienvenida" method="POST" data-netlify="true" hidden>
+  <input type="email" name="correo">
+  <input type="text" name="distancias">
+</form>
+
+<div id="r4f-welcome" role="dialog" aria-modal="true" aria-labelledby="w-title">
+  <div class="w-box">
+    <div class="w-logo">RUNNING 4 FITNESS</div>
+    <div class="w-eyebrow">PRUEBA GRATIS · 4 SEMANAS</div>
+    <h2 class="w-title" id="w-title">Running4Fitness Community:<br>entrenamiento por baja intensidad cardíaca para corredores</h2>
+    <p class="w-sub">Suscríbete a nuestro boletín y recibe tu prueba gratis.</p>
+
+    <form id="w-form" novalidate>
+      <input class="w-input" type="email" id="w-email" name="correo" placeholder="Correo electrónico" autocomplete="email" required>
+      <div class="w-err" id="w-err">Escribe un correo válido.</div>
+
+      <div class="w-q">¿Para qué distancia te estás preparando?</div>
+      <div class="w-opts">
+        <label><input type="checkbox" name="d" value="Maratón"> Maratón</label>
+        <label><input type="checkbox" name="d" value="Media maratón"> Media maratón</label>
+        <label><input type="checkbox" name="d" value="10K"> 10K</label>
+        <label><input type="checkbox" name="d" value="5K"> 5K</label>
+        <label><input type="checkbox" name="d" value="Otra"> Otra</label>
+      </div>
+
+      <button class="w-btn" type="submit">Desbloquea tu prueba gratis</button>
+      <button class="w-no" type="button" id="w-no">No, gracias</button>
+    </form>
+    <p class="w-legal">Al ingresar tu correo aceptas recibir comunicaciones de Running4Fitness. Puedes cancelar cuando quieras.</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  var WA = '17866045264';            // número de WhatsApp del coach
+  var KEY = 'r4f_welcome_seen';
+  var box = document.getElementById('r4f-welcome');
+
+  function close() {
+    box.classList.remove('open');
+    document.body.style.overflow = '';
+    try { localStorage.setItem(KEY, '1'); } catch (e) {}
+  }
+
+  // Aparece al entrar, solo la primera vez (agrega ?bienvenida=1 a la URL para probarla siempre)
+  var seen = false;
+  try { seen = localStorage.getItem(KEY) === '1'; } catch (e) {}
+  if (!seen || /[?&]bienvenida=1/.test(location.search)) {
+    box.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  document.getElementById('w-no').addEventListener('click', close);
+
+  document.getElementById('w-form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var email = document.getElementById('w-email').value.trim();
+    var err = document.getElementById('w-err');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.style.display = 'block'; return; }
+    err.style.display = 'none';
+
+    var d = Array.prototype.map.call(document.querySelectorAll('input[name=d]:checked'), function (c) { return c.value; }).join(', ');
+
+    // 1) Guardar correo y distancia en Netlify Forms (si falla, igual se abre WhatsApp)
+    var body = new URLSearchParams({ 'form-name': 'bienvenida', correo: email, distancias: d }).toString();
+    try {
+      fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body }).catch(function () {});
+    } catch (e) {}
+
+    // 2) Abrir WhatsApp con la información
+    var msg = 'Hola, quiero mi prueba gratis de 4 semanas.' +
+              (d ? ' Me preparo para: ' + d + '.' : '') +
+              ' Mi correo: ' + email;
+    close();
+    window.open('https://wa.me/' + WA + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+  });
+})();
+</script>
+</body>
+</html>
