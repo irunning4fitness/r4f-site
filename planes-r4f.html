@@ -224,7 +224,7 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 1.1rem;
-    align-items: start;
+    align-items: stretch;
   }
 
   .plan-card {
@@ -380,6 +380,23 @@
   .silver-card .plan-features li .check { background: rgba(74,127,160,0.12); color: #2e6080; }
   .bronze-card .plan-features li .check { background: rgba(160,99,58,0.12);  color: #7a4020; }
 
+  .plan-ideal {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--r4f-dark);
+    background: var(--r4f-bg);
+    border-radius: 8px;
+    padding: 0.55rem 0.7rem;
+    margin-bottom: 1rem;
+    line-height: 1.4;
+  }
+  .plan-note {
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--r4f-muted);
+    margin-top: 1.25rem;
+  }
+
   /* ── FOOTER ── */
   .plan-footer {
     padding: 1rem 1.4rem 1.4rem;
@@ -530,6 +547,49 @@
   }
   .btn-special:hover { background: #3888bd; }
 
+  /* ══════════════════════════════════════════
+     PREGUNTAS FRECUENTES
+  ══════════════════════════════════════════ */
+  .faq-item {
+    background: var(--r4f-card);
+    border: 1px solid var(--r4f-border);
+    border-radius: 10px;
+    margin-bottom: 0.6rem;
+  }
+  .faq-item summary {
+    cursor: pointer;
+    padding: 0.9rem 1.1rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--r4f-dark);
+  }
+  .faq-item p {
+    padding: 0 1.1rem 1rem;
+    font-size: 0.85rem;
+    color: var(--r4f-text);
+  }
+
+  /* ── WHATSAPP FLOTANTE ── */
+  .wa-float {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #25d366;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 0.75rem 1.1rem;
+    border-radius: 999px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+    max-width: calc(100vw - 2rem);
+  }
+  .wa-float:hover { background: #1fb858; }
+
   /* ── RESPONSIVE ── */
   @media (max-width: 700px) {
     .section { padding: 2rem 1rem; }
@@ -621,14 +681,15 @@
         </div>
       </div>
       <div class="plan-features">
+        <p class="plan-ideal">Ideal para: si vas por tu primer maratón o un tiempo objetivo.</p>
         <ul>
-          <li><span class="check">✓</span> Plan de entrenamiento semanal personalizado</li>
-          <li><span class="check">✓</span> Seguimiento diario por WhatsApp</li>
-          <li><span class="check">✓</span> Análisis de sesiones en Training Peaks</li>
-          <li><span class="check">✓</span> Ajustes de carga en tiempo real</li>
-          <li><span class="check">✓</span> Reporte mensual de progreso</li>
-          <li><span class="check">✓</span> Videollamada mensual de revisión</li>
-          <li><span class="check">✓</span> Estrategia de carrera y nutrición Maffetone</li>
+          <li><span class="check">✓</span> Sabes qué entrenar cada semana, con un plan hecho a tu medida</li>
+          <li><span class="check">✓</span> Resuelves dudas y te mantienes motivado con seguimiento diario por WhatsApp</li>
+          <li><span class="check">✓</span> Entrenas más inteligente: revisamos tus sesiones en Training Peaks</li>
+          <li><span class="check">✓</span> Evitas lesiones y sobreentrenamiento con ajustes de carga en tiempo real</li>
+          <li><span class="check">✓</span> Ves tu progreso con un reporte mensual</li>
+          <li><span class="check">✓</span> Corriges el rumbo cada mes en una videollamada de revisión</li>
+          <li><span class="check">✓</span> Llegas a la meta con estrategia de carrera y nutrición Maffetone</li>
         </ul>
       </div>
       <div class="plan-footer">
@@ -648,13 +709,14 @@
         </div>
       </div>
       <div class="plan-features">
+        <p class="plan-ideal">Ideal para: si ya tienes experiencia y quieres estructura y seguimiento.</p>
         <ul>
-          <li><span class="check">✓</span> Plan de entrenamiento semanal personalizado</li>
-          <li><span class="check">✓</span> Seguimiento por WhatsApp (3×/semana)</li>
-          <li><span class="check">✓</span> Análisis de sesiones en Training Peaks</li>
-          <li><span class="check">✓</span> Ajustes de carga semanales</li>
-          <li><span class="check">✓</span> Reporte mensual de progreso</li>
-          <li><span class="check">✓</span> Estrategia de carrera Maffetone</li>
+          <li><span class="check">✓</span> Sabes qué entrenar cada semana, con un plan hecho a tu medida</li>
+          <li><span class="check">✓</span> Tienes acompañamiento y respuestas 3 veces por semana por WhatsApp</li>
+          <li><span class="check">✓</span> Entrenas más inteligente: revisamos tus sesiones en Training Peaks</li>
+          <li><span class="check">✓</span> Mantienes la carga adecuada con ajustes cada semana</li>
+          <li><span class="check">✓</span> Ves tu progreso con un reporte mensual</li>
+          <li><span class="check">✓</span> Corres tu carrera con estrategia Maffetone</li>
         </ul>
       </div>
       <div class="plan-footer">
@@ -674,11 +736,12 @@
         </div>
       </div>
       <div class="plan-features">
+        <p class="plan-ideal">Ideal para: si eres disciplinado y solo necesitas el plan y una guía.</p>
         <ul>
-          <li><span class="check">✓</span> Plan de entrenamiento semanal personalizado</li>
-          <li><span class="check">✓</span> Seguimiento por WhatsApp (1×/semana)</li>
-          <li><span class="check">✓</span> Reporte mensual de progreso</li>
-          <li><span class="check">✓</span> Ajustes de carga mensuales</li>
+          <li><span class="check">✓</span> Sabes qué entrenar cada semana, con un plan hecho a tu medida</li>
+          <li><span class="check">✓</span> Tienes una guía y resuelves tus dudas 1 vez por semana por WhatsApp</li>
+          <li><span class="check">✓</span> Ves tu progreso con un reporte mensual</li>
+          <li><span class="check">✓</span> Mantienes tu carga al día con ajustes cada mes</li>
         </ul>
       </div>
       <div class="plan-footer">
@@ -687,6 +750,7 @@
     </div>
 
   </div>
+  <p class="plan-note">Precios en USD. Sin contrato. Pagas mes a mes por PayPal y cancelas cuando quieras.</p>
 </div>
 
 <hr class="section-divider">
@@ -705,7 +769,7 @@
         🚶 Programa de Iniciación
       </div>
       <div class="special-title">Programa Especial<br>Caminata Aeróbica</div>
-      <p class="special-desc">Diseñado para desarrollar la base aeróbica con caminata estructurada. Ideal para principiantes, personas en recuperación o con restricciones médicas.</p>
+      <p class="special-desc">Diseñado para desarrollar la base aeróbica con caminata estructurada. Ideal para principiantes, personas en recuperación o con autorización de su médico.</p>
       <ul class="special-features">
         <li><span class="check">✓</span> Plan de caminata aeróbica de 8 semanas</li>
         <li><span class="check">✓</span> Zonas de frecuencia cardíaca personalizadas</li>
@@ -722,6 +786,42 @@
     </div>
   </div>
 </div>
+
+<hr class="section-divider">
+
+<!-- ══════════════════════════════════════════
+     PREGUNTAS FRECUENTES
+══════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-label">Preguntas frecuentes</div>
+  <h2 class="section-title">¿Dudas antes de empezar?</h2>
+
+  <details class="faq-item">
+    <summary>¿Qué pasa después de pagar?</summary>
+    <p>Recibes la confirmación de PayPal y me escribes por WhatsApp para coordinar el inicio. En el Diagnóstico Inicial, el reporte se entrega en 48 horas.</p>
+  </details>
+  <details class="faq-item">
+    <summary>¿Necesito reloj con frecuencia cardíaca o TrainingPeaks?</summary>
+    <p>Para el Método Maffetone es muy recomendable medir tu frecuencia cardíaca (con reloj o banda). TrainingPeaks se usa para analizar tus sesiones en los planes Oro y Plata; si tienes dudas sobre tu equipo, escríbeme y lo resolvemos.</p>
+  </details>
+  <details class="faq-item">
+    <summary>¿Sirve si vivo fuera de EE.UU.?</summary>
+    <p>Sí. Todo es en línea: el seguimiento es por WhatsApp y el pago por PayPal en dólares (USD), desde donde estés.</p>
+  </details>
+  <details class="faq-item">
+    <summary>¿Cómo cambio de plan o cancelo?</summary>
+    <p>No hay contrato: pagas mes a mes y cancelas cuando quieras. Para cambiar de plan o cancelar, avísame por WhatsApp antes de tu próximo cobro.</p>
+  </details>
+  <details class="faq-item">
+    <summary>¿Qué es el Método Maffetone?</summary>
+    <p>Es un enfoque de entrenamiento aeróbico basado en la frecuencia cardíaca: entrenas a una intensidad baja y controlada para construir una base sólida, rendir mejor y reducir el riesgo de lesión.</p>
+  </details>
+</div>
+
+<a class="wa-float" href="https://wa.me/17866045264?text=Hola%2C%20no%20s%C3%A9%20qu%C3%A9%20plan%20elegir" target="_blank" rel="noopener">
+  <span aria-hidden="true">💬</span>
+  ¿No sabes qué plan elegir? Escríbeme
+</a>
 
 </body>
 </html>
