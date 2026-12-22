@@ -1,4 +1,20 @@
+// Modelo fijado aquí (no en el navegador). Si Anthropic retira el modelo, se cambia solo esta línea.
+const MODEL = 'claude-sonnet-5-5';
+const MAX_TOKENS = 8000;
+const ALLOWED_ORIGINS = [
+  'https://coach.running4fit.com',
+  'https://tourmaline-tanuki-3cfc8e.netlify.app'
+];
+
 export default async function handler(request, context) {
+  const origin = request.headers.get('Origin') || '';
+  if (!ALLOWED_ORIGINS.includes(origin)) {
+    return new Response(JSON.stringify({ error: 'Origen no permitido' }), {
+      status: 403,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
+
   if (request.method !== 'POST') {
     return new Response(JSON.stringify({ error: 'Method not allowed' }), {
       status: 405,
@@ -23,6 +39,9 @@ export default async function handler(request, context) {
       headers: { 'Content-Type': 'application/json' }
     });
   }
+
+  body.model = MODEL;
+  body.max_tokens = Math.min(Number(body.max_tokens) || 4000, MAX_TOKENS);
 
   const anthropicResponse = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
