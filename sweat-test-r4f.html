@@ -716,10 +716,17 @@ PLAN DE REPOSICIÓN — ENTRENAMIENTO:
 
     // Notificación por email al entrenador (best-effort — no bloquea el flujo si falla)
     try{
+      // Formato urlencoded (como formulario.html y zonas.html): con JSON el navegador
+      // hace una verificación CORS previa que Zapier no acepta y el aviso nunca llega.
+      const zp=new URLSearchParams();
+      zp.append('nombre',r.name||'');
+      zp.append('ciudad',r.city||'');
+      zp.append('fecha',r.date||'');
+      zp.append('resumen',resumen);
       await fetch(ZAPIER_WEBHOOK_URL,{
         method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({nombre:r.name,ciudad:r.city||'',fecha:r.date||'',resumen})
+        headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body:zp.toString()
       });
     }catch(zapErr){ console.error('Notificación Zapier falló (no crítico):', zapErr); }
 
