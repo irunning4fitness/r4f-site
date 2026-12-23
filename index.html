@@ -571,8 +571,8 @@ async function callClaudeAPI(userMessage) {
       'Authorization': `Bearer ${SB_TOKEN}`
     },
     body: JSON.stringify({
-      model: 'claude-sonnet-5-5',
-      max_tokens: 4000,
+      model: 'claude-sonnet-5-6',
+      max_tokens: 16000,
       stream: true,
       system: SYSTEM_PROMPT,
       messages: [{ role: 'user', content: userMessage }]
@@ -633,6 +633,7 @@ Zona 5: ${zonasData.zonas[4].low}–${zonasData.zonas[4].high} bpm (5% del tiemp
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
     let buffer = '';
+    let stopReason = '';
 
     while (true) {
       const { done, value } = await reader.read();
@@ -650,6 +651,9 @@ Zona 5: ${zonasData.zonas[4].low}–${zonasData.zonas[4].high} bpm (5% del tiemp
               currentReportText += parsed.delta.text;
               document.getElementById('raw-output').textContent = currentReportText;
             }
+            if (parsed.type === 'message_delta' && parsed.delta?.stop_reason) {
+              stopReason = parsed.delta.stop_reason;
+            }
           } catch {}
         }
       }
@@ -658,7 +662,16 @@ Zona 5: ${zonasData.zonas[4].low}–${zonasData.zonas[4].high} bpm (5% del tiemp
     document.getElementById('streaming-indicator').style.display = 'none';
     document.getElementById('raw-output').style.display = 'none';
     renderReport(currentReportText);
-    setStatus('done', 'Reporte listo');
+    // Solo 'end_turn' significa que el reporte terminó completo.
+    if (stopReason === 'end_turn' && currentReportText.trim()) {
+      setStatus('done', 'Reporte listo');
+    } else {
+      const aviso = document.createElement('div');
+      aviso.className = 'health-alert visible';
+      aviso.innerHTML = '<div class="health-alert-title">⚠ Reporte incompleto — No enviar al atleta</div><p>La respuesta se cortó antes de terminar. Genera el diagnóstico de nuevo.</p>';
+      document.getElementById('report-rendered').prepend(aviso);
+      setStatus('error', 'Reporte incompleto');
+    }
 
   } catch (err) {
     document.getElementById('streaming-indicator').style.display = 'none';

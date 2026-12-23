@@ -1,6 +1,6 @@
 // Modelo fijado aquí (no en el navegador). Si Anthropic retira el modelo, se cambia solo esta línea.
-const MODEL = 'claude-sonnet-5-5';
-const MAX_TOKENS = 8000;
+const MODEL = 'claude-sonnet-5-6';
+const MAX_TOKENS = 16000;
 // Solo el coach con sesión iniciada puede usar el proxy (se verifica con Supabase Auth).
 const SUPABASE_URL = 'https://prrznnyrjsllklhtlpuv.supabase.co';
 const SUPABASE_PUBLIC_KEY = 'sb_publishable_EEaVS0iNzEhkg7whEWuwYw_wJsPvz_o';
