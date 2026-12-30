@@ -572,7 +572,7 @@ async function callClaudeAPI(userMessage) {
     },
     body: JSON.stringify({
       model: 'claude-sonnet-5-5',
-      max_tokens: 4000,
+      max_tokens: 8000,
       stream: true,
       system: SYSTEM_PROMPT,
       messages: [{ role: 'user', content: userMessage }]
@@ -633,6 +633,32 @@ Zona 5: ${zonasData.zonas[4].low}–${zonasData.zonas[4].high} bpm (5% del tiemp
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
     let buffer = '';
+    let stopReason = '';
+    let streamError = '';
+    let sawThinking = false;
+    const rawEvents = [];
+
+    const handleLine = (line) => {
+      line = line.trim();
+      if (!line.startsWith('data:')) return;
+      const data = line.slice(5).trim();
+      if (!data || data === '[DONE]') return;
+      let parsed;
+      try { parsed = JSON.parse(data); } catch { return; }
+      if (rawEvents.length < 30) rawEvents.push(parsed.type);
+      if (parsed.type === 'error') {
+        streamError = parsed.error?.message || JSON.stringify(parsed.error || parsed);
+      } else if (parsed.type === 'content_block_delta') {
+        if (typeof parsed.delta?.text === 'string') {
+          currentReportText += parsed.delta.text;
+          document.getElementById('raw-output').textContent = currentReportText;
+        } else if (parsed.delta?.type === 'thinking_delta') {
+          sawThinking = true;
+        }
+      } else if (parsed.type === 'message_delta' && parsed.delta?.stop_reason) {
+        stopReason = parsed.delta.stop_reason;
+      }
+    };
 
     while (true) {
       const { done, value } = await reader.read();
@@ -640,19 +666,23 @@ Zona 5: ${zonasData.zonas[4].low}–${zonasData.zonas[4].high} bpm (5% del tiemp
       buffer += decoder.decode(value, { stream: true });
       const lines = buffer.split('\n');
       buffer = lines.pop();
-      for (const line of lines) {
-        if (line.startsWith('data: ')) {
-          const data = line.slice(6);
-          if (data === '[DONE]') continue;
-          try {
-            const parsed = JSON.parse(data);
-            if (parsed.type === 'content_block_delta' && parsed.delta?.text) {
-              currentReportText += parsed.delta.text;
-              document.getElementById('raw-output').textContent = currentReportText;
-            }
-          } catch {}
-        }
-      }
+      lines.forEach(handleLine);
+    }
+    if (buffer) handleLine(buffer);
+
+    // Si no llegó texto, NO mostrar "Reporte listo": avisar con claridad.
+    if (!currentReportText.trim()) {
+      let motivo = streamError
+        ? `Claude devolvió un error: ${streamError}`
+        : stopReason === 'max_tokens'
+          ? 'Claude agotó el límite de respuesta antes de escribir el reporte.'
+          : sawThinking
+            ? 'Claude solo produjo razonamiento interno y no escribió el reporte.'
+            : 'La respuesta llegó vacía.';
+      throw new Error(`${motivo} (stop_reason: ${stopReason || 'n/d'}; eventos: ${rawEvents.join(', ') || 'ninguno'}). Intenta de nuevo; si se repite, avisa al soporte.`);
+    }
+    if (stopReason === 'max_tokens') {
+      currentReportText += '\n\n## AVISO\nEl reporte se cortó por límite de longitud; vuelve a generarlo para obtenerlo completo.';
     }
 
     document.getElementById('streaming-indicator').style.display = 'none';
@@ -662,6 +692,7 @@ Zona 5: ${zonasData.zonas[4].low}–${zonasData.zonas[4].high} bpm (5% del tiemp
 
   } catch (err) {
     document.getElementById('streaming-indicator').style.display = 'none';
+    document.getElementById('raw-output').style.display = 'block';
     document.getElementById('raw-output').textContent = `Error al generar el reporte: ${err.message}`;
     setStatus('error', 'Error');
     console.error(err);
