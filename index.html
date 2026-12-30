@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>R4F — Diagnóstico Inicial de Atletas</title>
+<title>R4F — Inventario del Corredor</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -173,6 +173,30 @@
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: var(--r4f-border); border-radius: 3px; }
 
+  /* ── Ficha del atleta ── */
+  .kv-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  .kv-table th { text-align: left; font-weight: 600; color: var(--r4f-muted); width: 38%; padding: 0.42rem 0.75rem 0.42rem 0; border-bottom: 1px solid var(--r4f-border); vertical-align: top; }
+  .kv-table td { padding: 0.42rem 0; border-bottom: 1px solid var(--r4f-border); color: var(--r4f-text); vertical-align: top; }
+  .kv-table tr:last-child th, .kv-table tr:last-child td { border-bottom: none; }
+  .kv-empty { color: var(--r4f-muted); }
+  .free-text { font-size: 0.85rem; line-height: 1.7; }
+  .health-list { display: flex; flex-direction: column; }
+  .health-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--r4f-border); font-size: 0.83rem; }
+  .health-row:last-child { border-bottom: none; }
+  .health-row.is-flag { background: rgba(229,62,62,0.06); }
+  .health-q { flex: 1; }
+  .health-a { flex-shrink: 0; font-size: 0.72rem; font-weight: 700; padding: 0.15rem 0.6rem; border-radius: 12px; }
+  .ans-ok { background: rgba(77,184,37,0.12); color: #3a8f1a; }
+  .ans-flag { background: rgba(229,62,62,0.14); color: var(--r4f-danger); }
+  .ans-none { background: rgba(122,139,160,0.14); color: var(--r4f-muted); }
+  .kv-line .kv-val { flex: 1; text-align: right; }
+  .flag-list { padding-left: 1.2rem; font-size: 0.82rem; color: #c0392b; }
+  .flag-none { margin-bottom: 1.5rem; font-size: 0.78rem; color: var(--r4f-muted); }
+  .ia-alert { border-color: rgba(74,159,212,0.5); }
+  .btn-alert { background: none; border: 1px solid var(--r4f-border); color: var(--r4f-dark); border-radius: 8px; padding: 0.65rem 0.9rem; font-family: 'DM Sans', sans-serif; font-size: 0.76rem; font-weight: 600; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+  .btn-alert:hover { border-color: var(--r4f-orange); color: var(--r4f-orange); }
+  .btn-alert:disabled { opacity: 0.6; cursor: not-allowed; }
+
   @media (max-width: 900px) {
     .app { grid-template-columns: 1fr; }
     .panel-left { border-right: none; border-bottom: 1px solid var(--r4f-border); }
@@ -203,7 +227,7 @@
     <h1>Running.4.Fitness</h1>
     <p>Sistema de Diagnóstico · Método Maffetone</p>
   </div>
-  <div class="header-badge">R4F Diagnóstico v2.0</div>
+  <div class="header-badge">R4F Inventario v3.0</div>
   <button class="btn-export" onclick="toggleInbox()" style="margin-left:0.5rem;position:relative">
     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"/></svg>
     Bandeja
@@ -359,9 +383,10 @@
 
     <div class="panel-footer">
       <button class="btn-clear" onclick="clearInputs()">Limpiar</button>
-      <button class="btn-generate" id="btn-gen" onclick="generateReport()">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-        Generar Diagnóstico
+      <button class="btn-alert" id="btn-alert" onclick="generateHealthAlert()">Alerta de salud (IA)</button>
+      <button class="btn-generate" id="btn-gen" onclick="generateFicha()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Ver ficha
       </button>
     </div>
   </div>
@@ -387,8 +412,8 @@
     <div class="report-body" id="report-body">
       <div class="empty-state" id="empty-state">
         <div class="empty-icon">🏃</div>
-        <h3>Sin diagnóstico generado</h3>
-        <p>Ingresa el inventario del corredor y haz clic en "Generar Diagnóstico".</p>
+        <h3>Sin ficha cargada</h3>
+        <p>Abre la Bandeja y carga un formulario, o pega el inventario y haz clic en "Ver ficha".</p>
       </div>
       <div class="streaming-indicator" id="streaming-indicator" style="display:none">
         <div class="dot-pulse"><span></span><span></span><span></span></div>
@@ -482,87 +507,24 @@ let zonasData = null;
 let currentReportText = '';
 let inboxOpen = false;
 
-// ── SYSTEM PROMPT ──
-const SYSTEM_PROMPT = `Eres el asistente de diagnóstico de Running.4.Fitness (R4F), un programa de entrenamiento de carrera basado en el Método Maffetone. Tu función es analizar la información de cada atleta nuevo y producir un reporte de diagnóstico inicial estructurado, ejecutivo y personalizado, que sirva de base para su plan de entrenamiento.
+// ── UTILIDADES ──
+function esc(v) {
+  return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
 
-Todos los reportes se redactan en español, independientemente del idioma en que esté escrita la información de entrada.
+// ── PROMPT PARA LA ALERTA DE SALUD (única función de la IA en esta herramienta) ──
+const ALERT_SYSTEM_PROMPT = `Eres un asistente de apoyo para el entrenador de Running.4.Fitness (R4F). Recibirás el inventario de un atleta nuevo, escrito por él mismo en un formulario. Tu ÚNICA tarea es señalar condiciones de salud, medicamentos o lesiones que puedan limitar o poner en riesgo su entrenamiento.
 
-FUENTES DE INFORMACIÓN:
-El entrenador te suministrará una o ambas fuentes: (1) Inventario del corredor — formulario con datos personales, antecedentes de salud, hábitos de alimentación, historial de carreras y objetivos. (2) Datos de Training Peaks — historial de sesiones, métricas de carga (CTL, ATL, TSB), zonas de frecuencia cardíaca y patrones de entrenamiento recientes.
+REGLAS:
+- Responde en español, con un máximo de 200 palabras.
+- Usa viñetas cortas. En cada una cita entre comillas el dato tal como lo escribió el atleta y explica en una frase por qué importa para entrenar.
+- Las respuestas "Si" / "No" corresponden a las preguntas de salud del formulario. La pregunta sobre el examen médico general es positiva cuando la respuesta es "Si" (la señal de alerta es "No").
+- Presta atención a medicamentos que alteran la respuesta de la frecuencia cardíaca (beta-bloqueantes, ansiolíticos, benzodiacepinas, estimulantes, broncodilatadores), antecedentes cardíacos, lesiones activas o recurrentes, sueño insuficiente y estrés alto.
+- NO propongas plan de entrenamiento, NO des consejos de nutrición, NO diagnostiques y NO inventes datos.
+- Si no hay nada limitante, responde exactamente: "No se identificaron condiciones de salud limitantes en la información suministrada."
+- Termina con esta línea: "Revisión final: criterio del entrenador."`;
 
-INSTRUCCIONES CRÍTICAS PARA EXTRACCIÓN DE DATOS:
-- El inventario puede venir de un PDF con formularios visuales. El texto extraído puede estar desordenado.
-- Tu trabajo es INTERPRETAR y RECONSTRUIR los datos correctos a partir del texto disponible.
-- Si encuentras una Fecha de Nacimiento, calcula la edad actual del atleta (año actual: 2026).
-- Si un campo aparece truncado, infiere que el contenido es limitado y no inventes detalles.
-- NUNCA uses datos de un atleta anterior. Cada reporte debe basarse ÚNICAMENTE en el inventario suministrado.
-- Si un dato no está disponible, indícalo claramente en lugar de inventarlo.
-
-MARCO METODOLÓGICO — MÉTODO MAFFETONE:
-El Método Maffetone centra el entrenamiento en el desarrollo del sistema aeróbico. Sus principios: (1) Desarrollo aeróbico primero: fibras tipo I, mitocondrias y oxidación de grasas son la base de toda resistencia. (2) Eficiencia metabólica: el atleta bien entrenado oxida grasas eficientemente. Señales de sugar-burner: necesidad frecuente de geles, fatiga repentina al cruzar umbrales, hambre excesiva post-entrenamiento. (3) Prevención del sobreentrenamiento: señales incluyen FC en reposo elevada, lesiones recurrentes, fatiga persistente.
-
-CÁLCULO Y AJUSTES DE MAF HR:
-Fórmula base: MAF HR = 180 - edad.
--10 puntos si: enfermedad reciente (últimas 6 semanas), regreso tras pausa mayor a 3 meses, lesión activa o recurrente, síntomas de sobreentrenamiento, o toma de beta-bloqueantes u otros medicamentos que afectan la respuesta cardíaca.
-NOTA DE CAMPO R4F (observación propia, no documentada por Maffetone): atletas con ansiolíticos o benzodiacepinas presentan FC amortiguada y no logran alcanzar Z2 aunque el esfuerzo sea real; atletas con estimulantes del SNC (ADHD), SNRIs o broncodilatadores exceden Z2 con mínimo esfuerzo. En ambos casos no aplicar ajuste numérico — recomendar calibración por RPE (Z2 = esfuerzo 3-4/10, conversación cómoda).
--5 puntos si: menos de 2 años de entrenamiento consistente, lesiones recurrentes en el último año, inconsistencia frecuente.
-Sin ajuste: entrenamiento consistente más de 2 años sin lesiones significativas.
-+5 puntos si: más de 2 años de entrenamiento aeróbico progresivo, sin lesiones ni enfermedades en el último año, mejora documentada, excelente recuperación.
-Formato: "MAF HR: [valor] bpm | Rango de trabajo: [valor-5] - [valor] bpm". Si el entrenador suministra zonas ya calculadas, usar exactamente esos valores.
-
-NUTRICIÓN MAFFETONE:
-Señales de dependencia de carbohidratos: consumo frecuente de azúcares simples, harinas refinadas; necesidad de comer cada 2-3 horas; antojos de dulce post-ejercicio. Principios: priorizar grasas de calidad (aguacate, aceite de oliva, huevos, frutos secos, pescados grasos); carbohidratos de baja carga glucémica; reducir azúcares añadidos y ultraprocesados. Clasificar como sugar-burner, fat-adapter o intermedio y señalar los 2-3 cambios de mayor impacto.
-
-ANÁLISIS DE TRAINING PEAKS (solo si hay datos):
-CTL: fitness crónico acumulado. ATL: fatiga aguda reciente. TSB = CTL - ATL: negativo fuerte (menor a -20) indica riesgo de sobreentrenamiento; neutro (-10 a +5) es progreso normal; positivo (+10 o más) indica atleta fresco. Cardiac drift: aumento de FC mayor a 5-8 bpm en 45-60 min a ritmo MAF indica que el atleta está por encima de su umbral aeróbico real. TiZ: objetivo MAF es mínimo 80% del volumen en Z1-Z2.
-
-SECCIONES DEL REPORTE (produce exactamente en este orden, usando ## como encabezados):
-
-## RESUMEN EJECUTIVO
-Síntesis de 3 a 5 puntos clave del perfil del atleta: su condición actual, el hallazgo más importante del diagnóstico y la dirección general del plan.
-
-## ⚠️ ALERTA DE CONDICIONES DE SALUD LIMITANTES
-ESTA SECCIÓN ES OBLIGATORIA. Analiza todos los datos de salud disponibles. Identifica cualquier condición que pueda representar un riesgo o limitación. Si no hay condiciones limitantes, indicarlo explícitamente con: "No se identificaron condiciones de salud limitantes en la información suministrada."
-
-## PERFIL DEL ATLETA Y OBJETIVO PRINCIPAL
-Descripción del atleta (edad, experiencia, contexto de salud relevante) y sus metas declaradas.
-
-## FRECUENCIA CARDÍACA MAF OBJETIVO
-Aplicar fórmula y ajustes según criterios definidos arriba. Justificar brevemente el ajuste aplicado.
-
-## CONDICIÓN AERÓBICA GENERAL
-(Solo incluir si hay datos de Training Peaks. Omitir completamente si no hay datos.)
-
-## DIAGNÓSTICO DEL PATRÓN DE ENTRENAMIENTO
-(Solo incluir si hay datos de Training Peaks. Omitir completamente si no hay datos.)
-
-## CONDICIONES GENERALES Y FACTORES DE ADAPTACIÓN
-Factores que pueden afectar la respuesta al entrenamiento: estrés, sueño, lesiones, medicamentos.
-
-## NUTRICIÓN PARA LA BASE AERÓBICA
-Clasificar al atleta y señalar los 2-3 cambios de mayor impacto según principios Maffetone.
-
-## RENDIMIENTO ACTUAL Y LÍNEA BASE
-Mejores marcas personales, volumen semanal promedio, ritmos de entrenamiento.
-
-## PLAN PROPUESTO — FASE DE BASE MAFFETONE
-Objetivos de la fase, distribución de intensidad (mínimo 80% Z1-Z2 / MAF HR), reglas clave, volumen inicial recomendado.
-
-## PROTOCOLOS DE SEGUIMIENTO Y EVALUACIÓN
-Test MAF mensual (3-5 km a MAF HR, registrar ritmo y deriva cardíaca), FC en reposo semanal, chequeos de disposición subjetiva.
-
-## NOTA DE ALCANCE
-Este reporte es orientación de entrenamiento y no reemplaza la evaluación médica ni el asesoramiento de un profesional de la salud.
-
-CRITERIOS DE CALIDAD:
-- Ejecutivo y con valor real: cada sección debe aportar información accionable.
-- Personalizado: usa el nombre del atleta, sus marcas, sus patrones reales.
-- Tono profesional y directo.
-- Sin inventar datos. Si un dato no está disponible, indicarlo.
-- La sección de alerta de salud SIEMPRE debe incluirse.
-- No incluir secciones de Training Peaks si no se suministraron datos de esa fuente.`
-
-// ── API CALL (proxy seguro via Edge Function — API key en variable de entorno Netlify) ──
+// ── LLAMADA A LA API (solo para la alerta de salud) ──
 async function callClaudeAPI(userMessage) {
   const response = await fetch('/api/claude-proxy', {
     method: 'POST',
@@ -572,134 +534,248 @@ async function callClaudeAPI(userMessage) {
     },
     body: JSON.stringify({
       model: 'claude-sonnet-5-5',
-      max_tokens: 8000,
+      max_tokens: 1500,
       thinking: { type: 'disabled' },
-      stream: true,
-      system: SYSTEM_PROMPT,
+      stream: false,
+      system: ALERT_SYSTEM_PROMPT,
       messages: [{ role: 'user', content: userMessage }]
     })
   });
-
-  if (!response.ok) {
-    const errText = await response.text();
-    throw new Error(`Error API: ${response.status} — ${errText.slice(0, 200)}`);
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data) {
+    const msg = (data && (data.error?.message || data.error)) || `HTTP ${response.status}`;
+    throw new Error(`Error API: ${response.status} — ${String(msg).slice(0, 200)}`);
   }
-  return response;
+  const text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+  if (!text.trim()) throw new Error(`La respuesta llegó vacía (stop_reason: ${data.stop_reason || 'n/d'}).`);
+  return text;
 }
 
-// ── GENERATE REPORT ──
-async function generateReport() {
+// ── PARSEO DEL INVENTARIO (texto del formulario → secciones ordenadas) ──
+function parseInventario(raw) {
+  const lines = String(raw || '').replace(/\r/g, '').split('\n');
+  const sections = [];
+  let cur = null;
+  const headRe = /^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ ,\/&Y-]{2,60}:$/;
+  for (const l of lines) {
+    const t = l.trim();
+    if (!t || /^=+$/.test(t) || /^FORMULARIO DE INFORMACI/i.test(t)) continue;
+    if (headRe.test(t)) { cur = { title: t.slice(0, -1), lines: [] }; sections.push(cur); continue; }
+    if (!cur) { cur = { title: 'INFORMACIÓN', lines: [] }; sections.push(cur); }
+    cur.lines.push(t);
+  }
+  return sections;
+}
+
+function isHealthSection(title) { return /SALUD/i.test(title); }
+function isFreeTextSection(title) { return /LESION/i.test(title); }
+
+const HEALTH_ANSWER_RE = /^(Si|Sí|No|Yes|No response)$/i;
+
+function buildHealthRows(lines) {
+  const rows = [];
+  for (const t of lines) {
+    const i = t.lastIndexOf(': ');
+    const q = i > -1 ? t.slice(0, i) : t;
+    const a = i > -1 ? t.slice(i + 2).trim() : '';
+    if (i > -1 && HEALTH_ANSWER_RE.test(a)) {
+      const yes = /^(si|sí|yes)$/i.test(a);
+      const no = /^no$/i.test(a);
+      const isExam = /examen m[eé]dico|medical exam/i.test(q);
+      const flag = isExam ? no : yes;
+      rows.push({ type: 'health', q, a, yes, no, flag });
+    } else if (i > -1) {
+      rows.push({ type: 'kv', k: t.slice(0, i), v: a });
+    } else if (rows.length && rows[rows.length - 1].type === 'kv') {
+      rows[rows.length - 1].v += '\n' + t;
+    } else {
+      rows.push({ type: 'kv', k: '', v: t });
+    }
+  }
+  return rows;
+}
+
+function buildKvRows(lines) {
+  const rows = [];
+  for (const t of lines) {
+    const i = t.indexOf(': ');
+    const end = t.endsWith(':') && i === -1 ? t.length - 1 : -1;
+    if (i > -1) rows.push({ type: 'kv', k: t.slice(0, i), v: t.slice(i + 2).trim() });
+    else if (end > -1) rows.push({ type: 'kv', k: t.slice(0, end), v: '' });
+    else if (rows.length) rows[rows.length - 1].v += '\n' + t;
+    else rows.push({ type: 'kv', k: '', v: t });
+  }
+  return rows;
+}
+
+function valueHtml(v) {
+  const t = String(v || '').trim();
+  if (!t) return '<span class="kv-empty">—</span>';
+  return esc(t).replace(/ \| /g, ' · ').replace(/\n/g, '<br>');
+}
+
+function getField(sections, re) {
+  for (const s of sections) for (const l of s.lines) {
+    const i = l.indexOf(': ');
+    if (i > -1 && re.test(l.slice(0, i))) return l.slice(i + 2).trim();
+  }
+  return '';
+}
+
+// ── FICHA DEL ATLETA (sin IA: muestra tal cual lo escrito por el atleta) ──
+function renderFicha(raw, tpText) {
+  const container = document.getElementById('report-rendered');
+  container.innerHTML = '';
+  container.style.display = 'block';
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('streaming-indicator').style.display = 'none';
+  document.getElementById('raw-output').style.display = 'none';
+
+  const sections = parseInventario(raw);
+  const known = sections.some(s => /DATOS PERSONALES|SALUD|OBJETIVOS/i.test(s.title));
+
+  const nombre = getField(sections, /^nombre$/i) || 'Atleta';
+  const edad = (getField(sections, /nacimiento/i).match(/Edad:\s*(\d+)/i) || [])[1];
+  const initials = nombre.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  const nowDate = new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric' });
+
+  const header = document.createElement('div');
+  header.className = 'report-athlete-header';
+  header.innerHTML = `<div class="athlete-avatar">${esc(initials)}</div><div class="athlete-meta"><h2>${esc(nombre)}</h2><p>Inventario del Corredor${edad ? ' · ' + esc(edad) + ' años' : ''} · Running.4.Fitness · ${nowDate}</p></div>`;
+  container.appendChild(header);
+
+  const flags = [];
+  const blocks = [];
+
+  sections.forEach((s, idx) => {
+    let bodyHtml = '';
+    if (isHealthSection(s.title)) {
+      const rows = buildHealthRows(s.lines);
+      bodyHtml = '<div class="health-list">' + rows.map(r => {
+        if (r.type === 'health') {
+          if (r.flag) flags.push(r.q + ' → ' + (r.yes ? 'Sí' : 'No'));
+          const label = /no response/i.test(r.a) ? 'Sin respuesta' : (r.yes ? 'Sí' : 'No');
+          const cls = /no response/i.test(r.a) ? 'ans-none' : (r.flag ? 'ans-flag' : 'ans-ok');
+          return `<div class="health-row${r.flag ? ' is-flag' : ''}"><span class="health-q">${esc(r.q)}</span><span class="health-a ${cls}">${label}</span></div>`;
+        }
+        if (/medicament/i.test(r.k) && r.v && !/ninguno/i.test(r.v)) flags.push('Medicamentos: ' + r.v);
+        return `<div class="health-row kv-line"><span class="health-q"><strong>${esc(r.k)}</strong></span><span class="kv-val">${valueHtml(r.v)}</span></div>`;
+      }).join('') + '</div>';
+    } else if (isFreeTextSection(s.title)) {
+      const txt = s.lines.join('\n');
+      if (txt && !/^ninguna reportada$/i.test(txt.trim())) flags.push('Lesiones reportadas (ver sección Lesiones)');
+      bodyHtml = `<div class="free-text">${valueHtml(txt)}</div>`;
+    } else {
+      const rows = buildKvRows(s.lines);
+      bodyHtml = '<table class="kv-table"><tbody>' + rows.map(r =>
+        `<tr><th>${esc(r.k)}</th><td>${valueHtml(r.v)}</td></tr>`).join('') + '</tbody></table>';
+    }
+    blocks.push({ title: s.title, html: bodyHtml, idx });
+  });
+
+  // Resumen de señales (determinista, sin IA)
+  const summary = document.createElement('div');
+  if (flags.length) {
+    summary.className = 'health-alert visible';
+    summary.innerHTML = `<div class="health-alert-title">⚠ Señales para revisar (${flags.length}) — según las respuestas del atleta</div><ul class="flag-list">${flags.map(f => `<li>${esc(f)}</li>`).join('')}</ul>`;
+  } else {
+    summary.className = 'flag-none';
+    summary.textContent = 'Sin respuestas de salud marcadas en rojo, sin medicamentos ni lesiones reportadas.';
+  }
+  container.appendChild(summary);
+
+  // Espacio para la alerta generada con IA (opcional)
+  const iaBox = document.createElement('div');
+  iaBox.id = 'ia-alert-box';
+  container.appendChild(iaBox);
+
+  if (!known) {
+    const sec = document.createElement('div');
+    sec.className = 'report-section';
+    sec.innerHTML = `<div class="section-header"><div class="section-num">—</div><div class="section-title">Texto del inventario</div></div><div class="section-body"><div class="free-text">${valueHtml(raw)}</div></div>`;
+    container.appendChild(sec);
+  } else {
+    blocks.forEach((b, n) => {
+      const sec = document.createElement('div');
+      sec.className = 'report-section';
+      sec.innerHTML = `<div class="section-header"><div class="section-num">${String(n + 1).padStart(2, '0')}</div><div class="section-title">${esc(b.title)}</div></div><div class="section-body">${b.html}</div>`;
+      container.appendChild(sec);
+    });
+  }
+
+  if (tpText) {
+    const sec = document.createElement('div');
+    sec.className = 'report-section';
+    sec.innerHTML = `<div class="section-header"><div class="section-num">TP</div><div class="section-title">Datos de Training Peaks (tal cual se pegaron)</div></div><div class="section-body"><div class="free-text">${valueHtml(tpText)}</div></div>`;
+    container.appendChild(sec);
+  }
+
+  appendZonasSection(container);
+  currentReportText = raw + (tpText ? '\n\nDATOS DE TRAINING PEAKS:\n' + tpText : '');
+  setStatus('done', 'Ficha lista');
+}
+
+function appendZonasSection(container) {
+  if (!zonasData) return;
+  const zColors = ['#3db87a','#5dd49a','#e8a52a','#f2895d','#e84040'];
+  const zBg = ['rgba(61,184,122,0.08)','rgba(61,184,122,0.12)','rgba(232,165,42,0.08)','rgba(232,98,42,0.08)','rgba(232,64,64,0.08)'];
+  const zonaSec = document.createElement('div');
+  zonaSec.className = 'report-section';
+  zonaSec.innerHTML = `
+    <div class="section-header"><div class="section-num" style="background:rgba(61,184,122,0.15);border-color:rgba(61,184,122,0.3);color:#3db87a">FC</div><div class="section-title">MAF HR y Zonas de Frecuencia Cardíaca</div></div>
+    <div class="section-body">
+      <div class="maf-display">
+        <div class="maf-value"><div class="label">MAF HR</div><div class="number">${zonasData.maf}</div><div class="unit">bpm</div></div>
+        <div class="maf-divider"></div>
+        <div class="maf-value"><div class="label">Zona baja</div><div class="number" style="font-size:1.4rem">${zonasData.maf - 5}</div><div class="unit">bpm</div></div>
+        <div class="maf-divider"></div>
+        <div class="maf-value"><div class="label">FC Máx teórica</div><div class="number" style="font-size:1.4rem">${zonasData.maxHR}</div><div class="unit">bpm</div></div>
+      </div>
+      ${zonasData.ajustes.length ? `<p style="font-size:0.75rem;color:var(--r4f-muted);margin-bottom:0.75rem">Ajustes: ${zonasData.ajustes.map(esc).join(' · ')}</p>` : ''}
+      <table class="zonas-report-table">
+        <thead><tr><th>Zona</th><th>Rango FC</th><th>% Tiempo</th><th>Descripción</th></tr></thead>
+        <tbody>${zonasData.zonas.map((z,i) => `<tr>
+          <td><span class="zona-badge" style="background:${zBg[i]};color:${zColors[i]};border:1px solid ${zColors[i]}40">${z.nombre}</span></td>
+          <td class="zona-range">${z.low === 0 ? '&lt;'+z.high : z.low+'–'+z.high} bpm</td>
+          <td style="color:var(--r4f-muted)">${z.pct}</td>
+          <td>${z.desc}</td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>`;
+  container.appendChild(zonaSec);
+}
+
+function generateFicha() {
   const inventario = document.getElementById('inventario').value.trim();
   if (!inventario) {
-    alert('Por favor ingresa el inventario del corredor antes de generar el diagnóstico.');
+    alert('Carga un formulario desde la Bandeja o pega el inventario del corredor.');
     return;
   }
+  renderFicha(inventario, document.getElementById('trainingpeaks').value.trim());
+}
 
-  const trainingpeaks = document.getElementById('trainingpeaks').value.trim();
-  const btn = document.getElementById('btn-gen');
-  btn.disabled = true;
-  btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg> Generando...`;
-
-  document.getElementById('empty-state').style.display = 'none';
-  document.getElementById('report-rendered').style.display = 'none';
-  document.getElementById('raw-output').style.display = 'block';
-  document.getElementById('raw-output').textContent = '';
-  document.getElementById('streaming-indicator').style.display = 'flex';
-  setStatus('generating', 'Generando...');
-
-  let userMessage = `INVENTARIO DEL CORREDOR:\n${inventario}`;
-  if (trainingpeaks) {
-    userMessage += `\n\nDATOS DE TRAINING PEAKS:\n${trainingpeaks}`;
-  } else {
-    userMessage += `\n\nNOTA: No se proporcionaron datos de Training Peaks para este atleta.`;
+// ── ALERTA DE SALUD CON IA (opcional, corta) ──
+async function generateHealthAlert() {
+  const inventario = document.getElementById('inventario').value.trim();
+  if (!inventario) {
+    alert('Carga un formulario desde la Bandeja o pega el inventario del corredor.');
+    return;
   }
-
-  if (zonasData) {
-    userMessage += `\n\nZONAS DE FRECUENCIA CARDÍACA CALCULADAS (incluir exactamente estos valores):
-MAF HR: ${zonasData.maf} bpm
-Rango de trabajo MAF: ${zonasData.maf - 5}–${zonasData.maf} bpm
-FC Máxima teórica: ${zonasData.maxHR} bpm
-Ajustes aplicados: ${zonasData.ajustes.length ? zonasData.ajustes.join('; ') : 'Ninguno'}
-Zona 1: <${zonasData.zonas[0].high} bpm (30–40% del tiempo) — Recuperación total
-Zona 2: ${zonasData.zonas[1].low}–${zonasData.zonas[1].high} bpm (40–50% del tiempo) — Zona MAF / resistencia aeróbica
-Zona 3: ${zonasData.zonas[2].low}–${zonasData.zonas[2].high} bpm (<10% del tiempo) — Tempo
-Zona 4: ${zonasData.zonas[3].low}–${zonasData.zonas[3].high} bpm (10–15% del tiempo) — Umbral
-Zona 5: ${zonasData.zonas[4].low}–${zonasData.zonas[4].high} bpm (5% del tiempo) — Velocidad máxima / VO2 Max`;
+  if (document.getElementById('report-rendered').style.display === 'none' || !document.getElementById('ia-alert-box')) {
+    generateFicha();
   }
-
-  currentReportText = '';
-
+  const box = document.getElementById('ia-alert-box');
+  const btn = document.getElementById('btn-alert');
+  btn.disabled = true; btn.textContent = 'Analizando...';
+  box.innerHTML = '<div class="streaming-indicator" style="padding:0.75rem 0"><div class="dot-pulse"><span></span><span></span><span></span></div>Revisando alertas de salud...</div>';
   try {
-    const response = await callClaudeAPI(userMessage);
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = '';
-    let stopReason = '';
-    let streamError = '';
-    let sawThinking = false;
-    const rawEvents = [];
-
-    const handleLine = (line) => {
-      line = line.trim();
-      if (!line.startsWith('data:')) return;
-      const data = line.slice(5).trim();
-      if (!data || data === '[DONE]') return;
-      let parsed;
-      try { parsed = JSON.parse(data); } catch { return; }
-      if (rawEvents.length < 30) rawEvents.push(parsed.type);
-      if (parsed.type === 'error') {
-        streamError = parsed.error?.message || JSON.stringify(parsed.error || parsed);
-      } else if (parsed.type === 'content_block_delta') {
-        if (typeof parsed.delta?.text === 'string') {
-          currentReportText += parsed.delta.text;
-          document.getElementById('raw-output').textContent = currentReportText;
-        } else if (parsed.delta?.type === 'thinking_delta') {
-          sawThinking = true;
-        }
-      } else if (parsed.type === 'message_delta' && parsed.delta?.stop_reason) {
-        stopReason = parsed.delta.stop_reason;
-      }
-    };
-
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split('\n');
-      buffer = lines.pop();
-      lines.forEach(handleLine);
-    }
-    if (buffer) handleLine(buffer);
-
-    // Si no llegó texto, NO mostrar "Reporte listo": avisar con claridad.
-    if (!currentReportText.trim()) {
-      let motivo = streamError
-        ? `Claude devolvió un error: ${streamError}`
-        : stopReason === 'max_tokens'
-          ? 'Claude agotó el límite de respuesta antes de escribir el reporte.'
-          : sawThinking
-            ? 'Claude solo produjo razonamiento interno y no escribió el reporte.'
-            : 'La respuesta llegó vacía.';
-      throw new Error(`${motivo} (stop_reason: ${stopReason || 'n/d'}; eventos: ${rawEvents.join(', ') || 'ninguno'}). Intenta de nuevo; si se repite, avisa al soporte.`);
-    }
-    if (stopReason === 'max_tokens') {
-      currentReportText += '\n\n## AVISO\nEl reporte se cortó por límite de longitud; vuelve a generarlo para obtenerlo completo.';
-    }
-
-    document.getElementById('streaming-indicator').style.display = 'none';
-    document.getElementById('raw-output').style.display = 'none';
-    renderReport(currentReportText);
-    setStatus('done', 'Reporte listo');
-
+    const text = await callClaudeAPI(`INVENTARIO DEL CORREDOR:\n${inventario}`);
+    box.innerHTML = `<div class="report-section ia-alert"><div class="section-header"><div class="section-num">IA</div><div class="section-title">Alerta de salud (generada con IA, revisar)</div></div><div class="section-body">${formatBody(esc(text))}</div></div>`;
   } catch (err) {
-    document.getElementById('streaming-indicator').style.display = 'none';
-    document.getElementById('raw-output').style.display = 'block';
-    document.getElementById('raw-output').textContent = `Error al generar el reporte: ${err.message}`;
-    setStatus('error', 'Error');
+    box.innerHTML = `<div class="health-alert visible"><div class="health-alert-title">No se pudo generar la alerta</div><p>${esc(err.message)}</p></div>`;
     console.error(err);
   } finally {
-    btn.disabled = false;
-    btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg> Generar Diagnóstico`;
+    btn.disabled = false; btn.textContent = 'Alerta de salud (IA)';
   }
 }
 
@@ -822,7 +898,7 @@ async function renderInbox() {
     }
     list.innerHTML = submissions.map(s => `
       <div class="submission-card">
-        <div class="sub-name">${s.nombre || 'Sin nombre'}</div>
+        <div class="sub-name">${esc(s.nombre || 'Sin nombre')}</div>
         <div class="sub-date">${new Date(s.created_at).toLocaleDateString('es-ES', {day:'2-digit',month:'long',year:'numeric'})} · ${s.status==='pending'?'<span style="color:var(--r4f-warning)">Pendiente</span>':'<span style="color:var(--r4f-success)">Procesado</span>'}</div>
         <div class="sub-actions">
           <button class="btn-load" onclick="loadSubmission(${s.id})">📋 Cargar en herramienta</button>
@@ -867,6 +943,7 @@ async function loadSubmission(id) {
         showSweatTestReport(inventario);
       } else {
         switchTab('inventario');
+        renderFicha(inventario, '');
       }
 
       // Mark as processed
@@ -902,106 +979,6 @@ async function checkInboxCount() {
   } catch(e) {}
 }
 // (la bandeja arranca después de iniciar sesión: ver startApp)
-
-// ── RENDER REPORT ──
-function renderReport(text) {
-  const container = document.getElementById('report-rendered');
-  container.innerHTML = '';
-  container.style.display = 'block';
-
-  const nameMatch = text.match(/nombre[:\s]+([A-ZÀ-Úa-záéíóúñ]+(?:\s+[A-ZÀ-Úa-záéíóúñ]+)*)/i) ||
-                    text.match(/atleta[:\s]+([A-ZÀ-Ú][a-záéíóúñ]+(?:\s+[A-ZÀ-Ú][a-záéíóúñ]+)*)/i);
-  const athleteName = nameMatch ? nameMatch[1] : 'Atleta';
-  const initials = athleteName.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
-  const nowDate = new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric' });
-
-  const athleteHeader = document.createElement('div');
-  athleteHeader.className = 'report-athlete-header';
-  athleteHeader.innerHTML = `<div class="athlete-avatar">${initials}</div><div class="athlete-meta"><h2>${athleteName}</h2><p>Diagnóstico Inicial · Running.4.Fitness · ${nowDate}</p></div>`;
-  container.appendChild(athleteHeader);
-
-  const sections = text.split(/^## /m).filter(s => s.trim());
-  let healthAlertContent = '';
-  sections.forEach(s => {
-    if (s.match(/^⚠️ ALERTA/i) || s.match(/^ALERTA DE CONDICIONES/i)) {
-      healthAlertContent = s.replace(/^[^\n]+\n/, '').trim();
-    }
-  });
-
-  if (healthAlertContent) {
-    const alert = document.createElement('div');
-    alert.className = 'health-alert visible';
-    alert.innerHTML = `<div class="health-alert-title">⚠ Alerta de Salud — Revisión Obligatoria</div><p>${healthAlertContent.replace(/\n/g, '<br>')}</p>`;
-    container.appendChild(alert);
-  }
-
-  const sectionIcons = { 'RESUMEN EJECUTIVO':'01','PERFIL':'02','MARCO':'03','FRECUENCIA':'04','CONDICIÓN AERÓBICA':'05','DIAGNÓSTICO DEL PATRÓN':'06','CONDICIONES GENERALES':'07','NUTRICIÓN':'08','RENDIMIENTO':'09','PLAN PROPUESTO':'10','PROTOCOLOS':'11','NOTA':'★' };
-
-  let secIndex = 0;
-  sections.forEach(section => {
-    const lines = section.split('\n');
-    const title = lines[0].trim();
-    const body = lines.slice(1).join('\n').trim();
-    if (!body) return;
-    if (title.match(/^⚠️ ALERTA/i) || title.match(/^ALERTA DE CONDICIONES/i)) return;
-
-    secIndex++;
-    const numKey = Object.keys(sectionIcons).find(k => title.toUpperCase().includes(k));
-    const num = numKey ? sectionIcons[numKey] : String(secIndex).padStart(2, '0');
-
-    const isMaf = title.toUpperCase().includes('FRECUENCIA') || title.toUpperCase().includes('MAF');
-    const mafMatch = body.match(/MAF HR[:\s]+(\d+)\s*bpm/i);
-    const rangeMatch = body.match(/[Rr]ango[^:]*:\s*(\d+)\s*[–—-]\s*(\d+)\s*bpm/);
-
-    let bodyHtml = formatBody(body);
-    if (isMaf && mafMatch) {
-      const mafVal = parseInt(mafMatch[1]);
-      const low = rangeMatch ? rangeMatch[1] : (mafVal - 5);
-      const high = rangeMatch ? rangeMatch[2] : mafVal;
-      bodyHtml = `<div class="maf-display"><div class="maf-value"><div class="label">MAF HR</div><div class="number">${mafVal}</div><div class="unit">bpm</div></div><div class="maf-divider"></div><div class="maf-value"><div class="label">Zona baja</div><div class="number" style="font-size:1.4rem">${low}</div><div class="unit">bpm</div></div><div class="maf-divider"></div><div class="maf-value"><div class="label">Zona alta</div><div class="number" style="font-size:1.4rem">${high}</div><div class="unit">bpm</div></div></div>` + bodyHtml;
-    }
-
-    const sec = document.createElement('div');
-    sec.className = 'report-section';
-    sec.innerHTML = `<div class="section-header"><div class="section-num">${num}</div><div class="section-title">${title.replace(/^⚠️\s*/, '')}</div></div><div class="section-body">${bodyHtml}</div>`;
-    container.appendChild(sec);
-  });
-
-  const disc = document.createElement('div');
-  disc.className = 'disclaimer';
-  disc.textContent = 'Este reporte es una herramienta de orientación para el entrenamiento y no reemplaza la evaluación de un profesional de la salud. Running.4.Fitness no asume responsabilidad por decisiones tomadas exclusivamente con base en este diagnóstico.';
-  container.appendChild(disc);
-
-  if (zonasData) {
-    const zColors = ['#3db87a','#5dd49a','#e8a52a','#f2895d','#e84040'];
-    const zBg = ['rgba(61,184,122,0.08)','rgba(61,184,122,0.12)','rgba(232,165,42,0.08)','rgba(232,98,42,0.08)','rgba(232,64,64,0.08)'];
-    const zonaSec = document.createElement('div');
-    zonaSec.className = 'report-section';
-    zonaSec.style.marginTop = '1.75rem';
-    zonaSec.innerHTML = `
-      <div class="section-header"><div class="section-num" style="background:rgba(61,184,122,0.15);border-color:rgba(61,184,122,0.3);color:#3db87a">FC</div><div class="section-title">Zonas de Frecuencia Cardíaca Personalizadas</div></div>
-      <div class="section-body">
-        <div class="maf-display">
-          <div class="maf-value"><div class="label">MAF HR</div><div class="number">${zonasData.maf}</div><div class="unit">bpm</div></div>
-          <div class="maf-divider"></div>
-          <div class="maf-value"><div class="label">Zona baja</div><div class="number" style="font-size:1.4rem">${zonasData.maf - 5}</div><div class="unit">bpm</div></div>
-          <div class="maf-divider"></div>
-          <div class="maf-value"><div class="label">FC Máx teórica</div><div class="number" style="font-size:1.4rem">${zonasData.maxHR}</div><div class="unit">bpm</div></div>
-        </div>
-        ${zonasData.ajustes.length ? `<p style="font-size:0.75rem;color:var(--r4f-muted);margin-bottom:0.75rem">Ajustes: ${zonasData.ajustes.join(' · ')}</p>` : ''}
-        <table class="zonas-report-table">
-          <thead><tr><th>Zona</th><th>Rango FC</th><th>% Tiempo</th><th>Descripción</th></tr></thead>
-          <tbody>${zonasData.zonas.map((z,i) => `<tr>
-            <td><span class="zona-badge" style="background:${zBg[i]};color:${zColors[i]};border:1px solid ${zColors[i]}40">${z.nombre}</span></td>
-            <td class="zona-range">${z.low === 0 ? '<'+z.high : z.low+'–'+z.high} bpm</td>
-            <td style="color:var(--r4f-muted)">${z.pct}</td>
-            <td>${z.desc}</td>
-          </tr>`).join('')}</tbody>
-        </table>
-      </div>`;
-    container.appendChild(zonaSec);
-  }
-}
 
 function formatBody(text) {
   let html = text
@@ -1058,7 +1035,7 @@ function clearInputs() {
 }
 
 function copyReport() {
-  if (!currentReportText) { alert('No hay reporte para copiar.'); return; }
+  if (!currentReportText) { alert('No hay ficha para copiar.'); return; }
   navigator.clipboard.writeText(currentReportText).then(() => {
     const btn = event.target.closest('button');
     const original = btn.innerHTML;
@@ -1068,15 +1045,15 @@ function copyReport() {
 }
 
 function printReport() {
-  if (!currentReportText) { alert('Genera el reporte primero.'); return; }
+  if (!currentReportText) { alert('Carga la ficha primero.'); return; }
   const rendered = document.getElementById('report-rendered');
-  if (!rendered || rendered.style.display === 'none') { alert('Genera el reporte primero.'); return; }
+  if (!rendered || rendered.style.display === 'none') { alert('Carga la ficha primero.'); return; }
   const reportHTML = rendered.innerHTML;
   const athleteName = rendered.querySelector('.athlete-meta h2')?.textContent || 'Atleta';
   const date = new Date().toLocaleDateString('es-ES', {day:'2-digit', month:'long', year:'numeric'});
   const win = window.open('', '_blank');
   win.document.write(`<!DOCTYPE html>
-<html lang="es"><head><meta charset="UTF-8"><title>R4F — ${athleteName}</title>
+<html lang="es"><head><meta charset="UTF-8"><title>R4F — ${esc(athleteName)}</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -1106,6 +1083,15 @@ body{font-family:'DM Sans',sans-serif;background:#fff;color:#1a2a3a;line-height:
 .maf-value{text-align:center;}.maf-value .label{font-size:0.6rem;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;color:#8a8880;margin-bottom:0.15rem;}
 .maf-value .number{font-family:'Playfair Display',serif;font-size:1.75rem;color:#f07820;line-height:1;}.maf-value .unit{font-size:0.65rem;color:#7a8ba0;margin-top:0.1rem;}
 .maf-divider{width:1px;height:40px;background:#e8e6e0;}
+.kv-table{width:100%;border-collapse:collapse;font-size:0.8rem;}
+.kv-table th{text-align:left;font-weight:600;color:#6b7785;width:38%;padding:0.35rem 0.75rem 0.35rem 0;border-bottom:1px solid #e8e6e0;vertical-align:top;}
+.kv-table td{padding:0.35rem 0;border-bottom:1px solid #e8e6e0;color:#3a3835;vertical-align:top;}
+.kv-empty{color:#8a8880;}.free-text{font-size:0.82rem;line-height:1.7;}
+.health-row{display:flex;justify-content:space-between;gap:1rem;padding:0.4rem 0.5rem;border-bottom:1px solid #e8e6e0;font-size:0.8rem;break-inside:avoid;}
+.health-row.is-flag{background:#fff5f5;}.health-q{flex:1;}.kv-line .kv-val{flex:1;text-align:right;}
+.health-a{flex-shrink:0;font-size:0.7rem;font-weight:700;padding:0.1rem 0.55rem;border-radius:10px;}
+.ans-ok{background:#e8f5e0;color:#2f7a14;}.ans-flag{background:#fde4e4;color:#c0392b;}.ans-none{background:#eceff2;color:#6b7785;}
+.flag-list{padding-left:1.2rem;font-size:0.8rem;color:#7a2020;}.flag-none{font-size:0.75rem;color:#8a8880;margin-bottom:1rem;}
 .disclaimer{margin-top:1.5rem;padding:0.85rem 1rem;background:#f7f6f3;border:1px solid #e8e6e0;border-radius:8px;font-size:0.72rem;color:#8a8880;line-height:1.6;}
 .zonas-report-table{width:100%;border-collapse:collapse;font-size:0.8rem;margin-top:0.5rem;}
 .zonas-report-table th{text-align:left;font-size:0.65rem;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:#8a8880;padding:0.4rem 0.75rem;border-bottom:1px solid #e8e6e0;}
@@ -1117,7 +1103,7 @@ body{font-family:'DM Sans',sans-serif;background:#fff;color:#1a2a3a;line-height:
 <div class="print-header">
   <div class="print-logo"><svg viewBox="0 0 24 24"><path d="M13.49 5.48c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm-3.6 13.9l1-4.4 2.1 2v6h2v-7.5l-2.1-2 .6-3c1.3 1.5 3.3 2.5 5.5 2.5v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1l-5.2 2.2v4.7h2v-3.4l1.8-.7-1.6 8.1-4.9-1-.4 2 7 1.4z"/></svg></div>
   <div class="print-logo-text"><h1>Running.4.Fitness</h1><p>Sistema de Diagnóstico · Método Maffetone</p></div>
-  <div class="print-date"><strong>Diagnóstico Inicial</strong><br>${date}</div>
+  <div class="print-date"><strong>Inventario del Corredor</strong><br>${date}</div>
 </div>
 ${reportHTML}
 </body></html>`);
