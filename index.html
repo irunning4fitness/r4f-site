@@ -573,6 +573,7 @@ async function callClaudeAPI(userMessage) {
     body: JSON.stringify({
       model: 'claude-sonnet-5-5',
       max_tokens: 8000,
+      thinking: { type: 'disabled' },
       stream: true,
       system: SYSTEM_PROMPT,
       messages: [{ role: 'user', content: userMessage }]
