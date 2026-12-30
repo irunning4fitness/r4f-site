@@ -1242,6 +1242,20 @@ const SUPABASE_KEY = 'sb_publishable_EEaVS0iNzEhkg7whEWuwYw_wJsPvz_o';
 const ZAPIER_WEBHOOK = 'https://hooks.zapier.com/hooks/catch/27163635/u7k5o5n/';
 
 // ── SUBMIT ──
+// Aviso por correo (Zapier). Se usa tanto para el aviso normal como para avisar de un error al guardar.
+function notifyZapier(nombre, email, resumen) {
+  const params = new URLSearchParams();
+  params.append('nombre', nombre);
+  params.append('email', email);
+  params.append('fecha', new Date().toLocaleDateString('es-ES', {day:'2-digit', month:'long', year:'numeric'}));
+  params.append('resumen', resumen);
+  return fetch(ZAPIER_WEBHOOK, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: params.toString()
+  });
+}
+
 async function submitForm() {
   const nombre = document.getElementById('f-nombre').value.trim();
   if (!nombre) { alert(currentLang==='en'?'Please enter your first name.':'Por favor ingresa tu nombre.'); return; }
@@ -1254,10 +1268,14 @@ async function submitForm() {
   const atletaNombre = `${document.getElementById('f-nombre').value.trim()} ${document.getElementById('f-apellido').value.trim()}`.trim();
   const atletaEmail = document.getElementById('f-email').value.trim();
 
+  // 1) Guardar en Supabase y comprobar que realmente se guardó
+  let saved = false;
   try {
-    // Save to Supabase
-    await fetch(`${SUPABASE_URL}/rest/v1/formularios`, {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 20000);
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/formularios`, {
       method: 'POST',
+      signal: ctrl.signal,
       headers: {
         'Content-Type': 'application/json',
         'apikey': SUPABASE_KEY,
@@ -1271,22 +1289,32 @@ async function submitForm() {
         status: 'pending'
       })
     });
-
-    // Notify via Zapier webhook
-    const params = new URLSearchParams();
-    params.append('nombre', atletaNombre);
-    params.append('email', atletaEmail);
-    params.append('fecha', new Date().toLocaleDateString('es-ES', {day:'2-digit', month:'long', year:'numeric'}));
-    params.append('resumen', formData.substring(0, 500) + '...');
-
-    await fetch(ZAPIER_WEBHOOK, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: params.toString()
-    });
-
+    clearTimeout(timer);
+    saved = res.ok;
+    if (!res.ok) console.error('Supabase error:', res.status, await res.text().catch(() => ''));
   } catch(e) {
-    console.error('Submit error:', e);
+    console.error('Supabase error:', e);
+  }
+
+  // 2) Si no se guardó: avisar al coach, mantener el formulario y dejar que el atleta reintente
+  if (!saved) {
+    try {
+      await notifyZapier('[ERROR AL GUARDAR] ' + atletaNombre, atletaEmail,
+        'El formulario NO se guardó en la Bandeja. Contactar al atleta. ' + formData.substring(0, 400) + '...');
+    } catch(e) { console.error('Zapier error:', e); }
+    btn.disabled = false;
+    btn.querySelector('span').textContent = currentLang==='en' ? 'Submit Form' : 'Enviar Formulario';
+    alert(currentLang==='en'
+      ? 'We could not save your form. Please check your connection and press Submit again. If it keeps failing, contact your coach.'
+      : 'No pudimos guardar tu formulario. Revisa tu conexión y pulsa Enviar de nuevo. Si sigue fallando, contacta a tu entrenador.');
+    return;
+  }
+
+  // 3) Guardado correctamente: aviso por correo (si falla, el registro ya está en la Bandeja)
+  try {
+    await notifyZapier(atletaNombre, atletaEmail, formData.substring(0, 500) + '...');
+  } catch(e) {
+    console.error('Zapier error:', e);
   }
 
   document.getElementById('form-content').style.display = 'none';
