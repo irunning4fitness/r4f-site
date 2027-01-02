@@ -601,9 +601,22 @@
     .special-card { grid-template-columns: 1fr; }
     .special-right { border-right: none; border-top: 1px solid var(--r4f-border); flex-direction: row; flex-wrap: wrap; justify-content: flex-start; }
   }
+
+  /* ── SELECTOR DE IDIOMA (mismo estilo que las herramientas) ── */
+  .lang-bar { max-width: 760px; margin: 0 auto; padding: 1rem 1.5rem 0; display: flex; justify-content: flex-end; }
+  .lang-toggle { display: inline-flex; background: var(--r4f-dark); border-radius: 50px; padding: 0.2rem; gap: 0.2rem; }
+  .lang-btn { padding: 0.35rem 1.1rem; border: none; background: none; color: rgba(255,255,255,0.65); font-family: 'DM Sans', system-ui, sans-serif; font-size: 0.78rem; font-weight: 500; border-radius: 50px; cursor: pointer; transition: all 0.2s; }
+  .lang-btn.active { background: var(--r4f-orange); color: white; }
 </style>
 </head>
 <body>
+
+<div class="lang-bar">
+  <div class="lang-toggle" role="group" aria-label="Idioma / Language">
+    <button type="button" class="lang-btn" data-lang="es" onclick="setLang('es')">Español</button>
+    <button type="button" class="lang-btn" data-lang="en" onclick="setLang('en')">English</button>
+  </div>
+</div>
 
 <!-- ══════════════════════════════════════════
      SECCIÓN 1 — DIAGNÓSTICO INICIAL
@@ -828,6 +841,136 @@
   <span aria-hidden="true">💬</span>
   ¿No sabes qué plan elegir? Escríbeme
 </a>
+
+
+<script>
+// ── IDIOMA: español (original en la página) / inglés ──
+// Se elige así: ?lang=en o ?lang=es en la dirección > elección guardada > idioma del navegador.
+const EN = {
+"Paso 1 · Antes de empezar": "Step 1 · Before you start",
+"Diagnóstico Inicial": "Initial Assessment",
+"Conoce tu punto de partida real antes de invertir en un plan mensual. Análisis personalizado basado en tus datos de entrenamiento.": "Know your real starting point before investing in a monthly plan. A personalized analysis based on your training data.",
+"Pago único · Sin suscripción": "One-time payment · No subscription",
+"del Corredor": "for Runners",
+"Running · Método Maffetone": "Running · Maffetone Method",
+"Inversión": "Investment",
+"¿Qué incluye?": "What's included?",
+"Análisis de logs de entrenamiento (últimos 6 meses)": "Analysis of your training logs (last 6 months)",
+"Cálculo de carga mínima de entrenamiento": "Minimum training load calculation",
+"Zonas cardíacas personalizadas (Método Maffetone)": "Personalized heart rate zones (Maffetone Method)",
+"Umbrales de rendimiento aeróbico": "Aerobic performance thresholds",
+"Fortalezas y áreas de oportunidad": "Strengths and areas for improvement",
+"Entrega del reporte en 48 horas": "Report delivered within 48 hours",
+"Contratar · $15": "Get started · $15",
+"Entrega en 48 horas": "Delivered within 48 hours",
+"Coaching · Mensual": "Coaching · Monthly",
+"Coaching Personalizado": "Personalized Coaching",
+"Planes mensuales con seguimiento continuo, plan de entrenamiento adaptado a tu ritmo de vida y acceso directo al entrenador.": "Monthly plans with ongoing follow-up, a training plan built around your lifestyle, and direct access to your coach.",
+"⭐ Más completo": "⭐ Most complete",
+"Oro": "Gold",
+"Plan Oro": "Gold Plan",
+"/ mes": "/ month",
+"Ideal para: si vas por tu primer maratón o un tiempo objetivo.": "Ideal if: you're going for your first marathon or a goal time.",
+"Sabes qué entrenar cada semana, con un plan hecho a tu medida": "You know exactly what to train each week, with a plan built for you",
+"Resuelves dudas y te mantienes motivado con seguimiento diario por WhatsApp": "Get your questions answered and stay motivated with daily WhatsApp follow-up",
+"Entrenas con datos, no a ciegas: analizamos tus métricas de rendimiento en TrainingPeaks (carga, eficiencia, tendencias y proyecciones)": "Train with data, not guesswork: we analyze your performance metrics in TrainingPeaks (load, efficiency, trends and projections)",
+"Evitas lesiones y sobreentrenamiento con ajustes de carga en tiempo real": "Avoid injuries and overtraining with real-time load adjustments",
+"Ves tu progreso con un reporte semanal": "See your progress with a weekly report",
+"Corriges el rumbo cada mes en una videollamada de revisión": "Adjust course every month in a review video call",
+"Llegas a tu carrera con tu estrategia de carrera, plan de energía y plan de hidratación por escrito, diseñados para ti": "Arrive at race day with your race strategy, fueling plan and hydration plan in writing, designed for you",
+"Recibes tu kit R4F cada semestre": "Receive your R4F kit every six months",
+"Contratar Plan Oro": "Get the Gold Plan",
+"Plata": "Silver",
+"Plan Plata": "Silver Plan",
+"Ideal para: si ya tienes experiencia y quieres estructura y seguimiento.": "Ideal if: you already have experience and want structure and follow-up.",
+"Tienes acompañamiento y respuestas 3 veces por semana por WhatsApp": "Get support and answers 3 times a week via WhatsApp",
+"Mantienes la carga adecuada con ajustes cada semana": "Keep the right training load with weekly adjustments",
+"Preparas tu carrera con una asesoría para tu estrategia de carrera": "Prepare for race day with guidance on your race strategy",
+"Contratar Plan Plata": "Get the Silver Plan",
+"Bronce": "Bronze",
+"Plan Bronce": "Bronze Plan",
+"Ideal para: si eres disciplinado y solo necesitas el plan y una guía.": "Ideal if: you're disciplined and just need the plan and some guidance.",
+"Tienes una guía y resuelves tus dudas 1 vez por semana por WhatsApp": "Get guidance and answers to your questions once a week via WhatsApp",
+"Ves tu progreso con un reporte mensual": "See your progress with a monthly report",
+"Mantienes tu carga al día con ajustes cada mes": "Keep your training load on track with monthly adjustments",
+"Contratar Plan Bronce": "Get the Bronze Plan",
+"Precios en USD. Sin contrato. Pagas mes a mes y cancelas cuando quieras.": "Prices in USD. No contract. Pay month to month and cancel anytime.",
+"Programa Especial · Pago único": "Special Program · One-time payment",
+"Caminata Aeróbica": "Aerobic Walking",
+"Para quienes empiezan desde cero o regresan después de una pausa. Un programa de entrada amigable y efectivo.": "For those starting from scratch or coming back after a break. A friendly, effective entry program.",
+"🚶 Programa de Iniciación": "🚶 Starter Program",
+"Programa Especial": "Special Program",
+"Diseñado para desarrollar la base aeróbica con caminata estructurada. Ideal para principiantes, personas en recuperación o con autorización de su médico.": "Designed to build your aerobic base through structured walking. Ideal for beginners, people in recovery, or anyone cleared by their doctor.",
+"Plan de caminata aeróbica de 8 semanas": "8-week aerobic walking plan",
+"Zonas de frecuencia cardíaca personalizadas": "Personalized heart rate zones",
+"Guía de progresión paso a paso": "Step-by-step progression guide",
+"Introducción al Método Maffetone": "Introduction to the Maffetone Method",
+"Soporte por WhatsApp durante el programa": "WhatsApp support throughout the program",
+"Pago único": "One-time payment",
+"Contratar Programa": "Get the Program",
+"Preguntas frecuentes": "Frequently asked questions",
+"¿Dudas antes de empezar?": "Questions before you start?",
+"¿Puedo hacer preguntas antes de contratar?": "Can I ask questions before signing up?",
+"Sí. Si no sabes qué plan elegir o tienes preguntas antes de empezar, escríbeme por WhatsApp con el botón verde de esta página y te oriento para que elijas el plan que mejor se ajusta a ti.": "Yes. If you're not sure which plan to choose or have questions before starting, message me on WhatsApp using the green button on this page and I'll help you pick the plan that fits you best.",
+"¿Qué pasa después de pagar?": "What happens after I pay?",
+"Recibes nuestra confirmación por correo y nos ponemos en contacto contigo para coordinar el inicio. En el Diagnóstico Inicial, el reporte se entrega en 48 horas.": "You'll receive our confirmation by email and we'll contact you to schedule your start. For the Initial Assessment, the report is delivered within 48 hours.",
+"¿Necesito reloj con frecuencia cardíaca o TrainingPeaks?": "Do I need a heart rate watch or TrainingPeaks?",
+"Para el Método Maffetone es muy recomendable medir tu frecuencia cardíaca con reloj o banda, preferiblemente banda. TrainingPeaks es el administrador de entrenamiento donde llevamos tus sesiones. Si tienes dudas sobre tu equipo, escríbeme y lo resolvemos.": "For the Maffetone Method it's highly recommended to measure your heart rate with a watch or a chest strap, preferably a chest strap. TrainingPeaks is the training platform where we manage your sessions. If you have questions about your equipment, message me and we'll sort it out.",
+"¿Sirve si vivo fuera de EE.UU.?": "Does it work if I live outside the US?",
+"Sí. Todo es en línea: el seguimiento es por WhatsApp y correo, y el pago es en dólares (USD) con el método disponible desde donde estés.": "Yes. Everything is online: follow-up is via WhatsApp and email, and payment is in US dollars (USD) with whatever method is available where you are.",
+"¿Cómo cambio de plan o cancelo?": "How do I change plans or cancel?",
+"No hay contrato: tu suscripción se renueva automáticamente cada mes y puedes cancelarla cuando quieras. Para cambiar de plan o cancelar, avísame por WhatsApp antes de tu próximo cobro y cancela la suscripción en PayPal (Configuración → Pagos → Administrar pagos automáticos).": "There's no contract: your subscription renews automatically every month and you can cancel anytime. To change plans or cancel, let me know on WhatsApp before your next charge and cancel the subscription in PayPal (Settings → Payments → Manage automatic payments).",
+"¿Qué es el Método Maffetone?": "What is the Maffetone Method?",
+"Es un enfoque de entrenamiento aeróbico basado en la frecuencia cardíaca: entrenas a una intensidad baja y controlada para construir una base sólida, rendir mejor y reducir el riesgo de lesión.": "It's an aerobic training approach based on heart rate: you train at a low, controlled intensity to build a solid base, perform better and lower your risk of injury.",
+"¿No sabes qué plan elegir? Escríbeme": "Not sure which plan to choose? Message me"
+};
+const WA_TEXT = { es: 'Hola, no sé qué plan elegir', en: "Hi, I'm not sure which plan to choose" };
+const TITLE = { es: 'R4F — Planes y Servicios', en: 'R4F — Plans & Services' };
+const WA_NUMBER = '17866045264';
+
+const textNodes = [];
+(function collect() {
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+    acceptNode: n => (n.parentElement && !n.parentElement.closest('script,style,.lang-bar')) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
+  });
+  let n;
+  while ((n = walker.nextNode())) {
+    const key = n.nodeValue.replace(/\s+/g, ' ').trim();
+    if (EN[key]) textNodes.push({ node: n, es: n.nodeValue, key });
+  }
+})();
+
+function setLang(lang) {
+  if (lang !== 'en') lang = 'es';
+  textNodes.forEach(t => {
+    if (lang === 'en') {
+      const lead = t.es.match(/^\s*/)[0], trail = t.es.match(/\s*$/)[0];
+      t.node.nodeValue = lead + EN[t.key] + trail;
+    } else {
+      t.node.nodeValue = t.es;
+    }
+  });
+  document.documentElement.lang = lang;
+  document.title = TITLE[lang];
+  const wa = document.querySelector('.wa-float');
+  if (wa) wa.href = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(WA_TEXT[lang]);
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+  try { localStorage.setItem('r4f_lang', lang); } catch (e) {}
+}
+
+(function initLang() {
+  let lang = null;
+  try { lang = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+  if (lang !== 'en' && lang !== 'es') {
+    try { lang = localStorage.getItem('r4f_lang'); } catch (e) { lang = null; }
+  }
+  if (lang !== 'en' && lang !== 'es') {
+    const nav = (navigator.languages && navigator.languages[0]) || navigator.language || 'es';
+    lang = nav.toLowerCase().startsWith('es') ? 'es' : 'en';
+  }
+  setLang(lang);
+})();
+</script>
 
 </body>
 </html>
